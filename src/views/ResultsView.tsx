@@ -9,6 +9,7 @@ import { periodLabel } from '../lib/clock';
 import { playerLabel } from '../lib/roster';
 import { copyText, formatDate, resultCard, shareImage, summaryText } from '../lib/share';
 import Rink, { Legend } from '../components/Rink';
+import { exportBackup, needsBackup } from '../lib/backup';
 import TeamBadge from '../components/TeamBadge';
 
 export default function ResultsView({ gameId }: { gameId: string }) {
@@ -28,6 +29,7 @@ function Results({ game }: { game: Game }) {
   const [results, setResults] = useState<ShotResult[]>([...SHOT_RESULTS]);
   const [flash, setFlash] = useState('');
   const [busy, setBusy] = useState(false);
+  const [backupDue, setBackupDue] = useState(() => needsBackup(game));
 
   const s = finalScore(game);
   const rows = byPeriod(game);
@@ -59,13 +61,20 @@ function Results({ game }: { game: Game }) {
 
   return (
     <>
-      <div className="row between wrap">
+      <div className="row between wrap results-actions">
         <button className="link" onClick={() => go('games')}>← {t.games}</button>
         <button onClick={() => go('edit', game.id)}>✏️ {t.editShots}</button>
         {game.status !== 'final'
           ? <button className="primary" onClick={() => go('live', game.id)}>{t.resume} ▶</button>
           : <button onClick={() => { updateGame(game.id, g => ({ ...g, status: 'live' })); go('live', game.id); }}>{t.reopen}</button>}
       </div>
+
+      {backupDue && (
+        <div className="hint-box row between wrap">
+          <span>{t.backupReminder}</span>
+          <button onClick={() => { exportBackup(); setBackupDue(false); }}>⬇ {t.backupNow}</button>
+        </div>
+      )}
 
       <div className="card scorecard">
         <div className="muted small center">{formatDate(game.date, lang)}{game.venue && ` · ${game.venue}`} · {game.status === 'final' ? t.final : t.live}</div>

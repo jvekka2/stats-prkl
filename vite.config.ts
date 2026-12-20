@@ -12,6 +12,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      // Fonts too, so the app looks right without network. Finnish and English don't need the Vietnamese subset.
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], globIgnores: ['**/*vietnamese*'] },
       manifest: {
         name: 'Stats PRKL – Hockey Shot Tracker',
         short_name: 'Stats PRKL',

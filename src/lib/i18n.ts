@@ -4,6 +4,16 @@ export type Lang = 'fi' | 'en';
 
 const en = {
   appName: 'Stats PRKL',
+  loadErrorTitle: 'Saved data could not be opened',
+  loadErrorText: 'Your teams and games have not been deleted. Try again first. If that does not help, close the app completely and open it again.',
+  tryAgain: 'Try again',
+  continueUnsaved: 'Continue without saving',
+  continueUnsavedHint: 'You can track a game now, but it disappears when the app closes unless you export a backup.',
+  unsavedWarning: 'Changes are not being saved!',
+  backupNow: 'Back up now',
+  backupReminder: 'This game is only on this device. Save a backup so it is not lost.',
+  shotRemoved: 'Shot removed',
+  restore: 'Restore',
   games: 'Games',
   teams: 'Teams',
   settings: 'Settings',
@@ -226,6 +236,16 @@ export type Dict = typeof en;
 
 const fi: Dict = {
   appName: 'Stats PRKL',
+  loadErrorTitle: 'Tallennettuja tietoja ei voitu avata',
+  loadErrorText: 'Joukkueita ja otteluita ei ole poistettu. Yritä ensin uudelleen. Jos se ei auta, sulje sovellus kokonaan ja avaa se uudestaan.',
+  tryAgain: 'Yritä uudelleen',
+  continueUnsaved: 'Jatka ilman tallennusta',
+  continueUnsavedHint: 'Voit seurata ottelua nyt, mutta se katoaa, kun sovellus suljetaan, ellet vie varmuuskopiota.',
+  unsavedWarning: 'Muutokset eivät tallennu!',
+  backupNow: 'Varmuuskopioi nyt',
+  backupReminder: 'Tämä ottelu on vain tällä laitteella. Tallenna varmuuskopio, ettei se katoa.',
+  shotRemoved: 'Laukaus poistettu',
+  restore: 'Palauta',
   games: 'Ottelut',
   teams: 'Joukkueet',
   settings: 'Asetukset',

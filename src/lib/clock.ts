@@ -44,13 +44,15 @@ export function setRemaining(clock: ClockState, f: GameFormat, remainingMs: numb
   return { ...clock, elapsedMs: el, runningSince: clock.runningSince != null ? Date.now() : null };
 }
 
-export function nextPeriod(clock: ClockState): ClockState {
-  return { period: clock.period + 1, elapsedMs: 0, runningSince: null };
+/** Switch period on a stopped clock, remembering each period's time so going back and forth loses nothing. */
+function goToPeriod(clock: ClockState, period: number): ClockState {
+  const periodElapsed = { ...clock.periodElapsed, [clock.period]: clock.elapsedMs };
+  return { period, elapsedMs: periodElapsed[period] ?? 0, runningSince: null, periodElapsed };
 }
 
-export function prevPeriod(clock: ClockState): ClockState {
-  return { period: Math.max(1, clock.period - 1), elapsedMs: 0, runningSince: null };
-}
+export const nextPeriod = (clock: ClockState) => goToPeriod(clock, clock.period + 1);
+
+export const prevPeriod = (clock: ClockState) => goToPeriod(clock, Math.max(1, clock.period - 1));
 
 /** Parse "m:ss" or "mm" → ms, or null. */
 export function parseClock(text: string): number | null {
