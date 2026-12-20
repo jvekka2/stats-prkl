@@ -364,3 +364,32 @@ table.period-table, table.stats, table.edit-table { width: 100%; border-collapse
 .feature-icon { font-size: 1.6rem; }
 a { color: var(--orange-dark); }
 .topbar nav button { display: flex; align-items: center; white-space: nowrap; }
+
+/* ---------- Storage notices ---------- */
+.load-error { max-width: 560px; margin: 0 auto; padding: 40px 16px; }
+.unsaved {
+  position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: max-content; max-width: calc(100% - 16px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--danger); color: #fff; font-weight: 600; border-radius: var(--radius);
+}
+.unsaved button { padding: 6px 10px; border-color: #fff; }
+
+/* ---------- Live extras ---------- */
+.team-box .side-label { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.undo-toast {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; z-index: 2;
+  background: #000; padding: 6px 8px 6px 12px; font-size: 0.9rem; border-left: 4px solid var(--orange); width: max-content; max-width: calc(100% - 16px);
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  /* Clock and buttons on the first row, both teams below. */
+  .live-bar { flex-wrap: wrap; }
+  .live-bar .team-box { order: 1; flex: 1 1 40%; }
+  .live-bar .clock-box { flex: 1; }
+  .undo-toast { bottom: 64px; }
+}
+
+.results-actions { margin-bottom: 12px; }
+@media (max-width: 520px) {
+  .scorecard { padding: 12px 8px; }
+  .period-table th, .period-table td { padding: 7px 3px; font-size: 0.82rem; }
+  .period-table thead th { font-size: 0.88rem; letter-spacing: 0.02em; white-space: normal; }
+}

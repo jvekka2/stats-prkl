@@ -72,6 +72,8 @@ export interface ClockState {
   period: number;
   elapsedMs: number; // elapsed when last stopped
   runningSince: number | null; // epoch ms when started, null if stopped
+  /** Elapsed ms of periods left earlier, so switching period back and forth keeps the time. */
+  periodElapsed?: Record<number, number>;
 }
 
 export type GameStatus = 'live' | 'shootout' | 'final';

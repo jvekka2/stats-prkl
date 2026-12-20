@@ -47,6 +47,7 @@ function Live({ game }: { game: Game }) {
   const [draft, setDraft] = useState<ShotDraft | null>(null);
   const [menu, setMenu] = useState(false);
   const [lastId, setLastId] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<Shot | null>(null);
   const { format, clock } = game;
   const running = clock.runningSince != null;
   useTick(running);
@@ -100,11 +101,23 @@ function Live({ game }: { game: Game }) {
     setDraft(null);
   };
 
+  // Undo only touches shots visible on the rink right now, never another period's.
+  const undoable = game.shots.filter(s => s.period === clock.period && !s.noLocation).pop();
   const undo = () => {
-    const last = game.shots[game.shots.length - 1];
-    if (last) upd(g => ({ ...g, shots: g.shots.slice(0, -1) }));
+    if (!undoable) return;
+    upd(g => ({ ...g, shots: g.shots.filter(s => s.id !== undoable.id) }));
+    setRemoved(undoable);
     setLastId(null);
   };
+  const restore = () => {
+    if (removed) upd(g => (g.shots.some(s => s.id === removed.id) ? g : { ...g, shots: [...g.shots, removed] }));
+    setRemoved(null);
+  };
+  useEffect(() => {
+    if (!removed) return;
+    const id = setTimeout(() => setRemoved(null), 6000);
+    return () => clearTimeout(id);
+  }, [removed]);
 
   const nextPeriod = () => upd(g => ({ ...g, clock: C.nextPeriod(C.stop(g.clock, g.format)) }));
   const endGame = () => {
@@ -114,12 +127,14 @@ function Live({ game }: { game: Game }) {
   };
   const toShootout = () => { upd(g => ({ ...g, status: 'shootout', clock: C.stop(g.clock, g.format) })); setMenu(false); };
 
+  const labels = { goal: t.goal, save: t.save_, blocked: t.blocked, missed: t.missed };
+
   const teamBox = (side: Side) => (
     <div className={`team-box ${side}`} style={{ borderColor: game[side].color }}>
       <TeamBadge team={game[side]} size={28} />
       <span className="abbr">{game[side].shortName}</span>
       <span className="big-score">{sc[side]}</span>
-      <span className="sog">{t.colSog} {sog[side]}</span>
+      <span className="sog"><span className="side-label">{t[side]}</span>{t.colSog} {sog[side]}</span>
     </div>
   );
 
@@ -138,7 +153,7 @@ function Live({ game }: { game: Game }) {
           </button>
         )}
         {teamBox('home')}
-        <button className="icon" onClick={undo} disabled={!game.shots.length || game.status !== 'live'} aria-label={t.undo}>↶</button>
+        <button className="icon" onClick={undo} disabled={!undoable || game.status !== 'live'} aria-label={t.undo}>↶</button>
         {fullscreenSupported() && (
           <button className="icon" onClick={toggleFullscreen} aria-label={isFs ? t.exitFullscreen : t.fullscreen} title={isFs ? t.exitFullscreen : t.fullscreen}>
             {isFs ? '🗗' : '⛶'}
@@ -168,6 +183,12 @@ function Live({ game }: { game: Game }) {
             </div>
           )}
           {!game.shots.length && !periodOver && <div className="hint">{t.tapRinkHint}</div>}
+          {removed && (
+            <div className="undo-toast" role="status">
+              {t.shotRemoved}: {labels[removed.result]} {playerLabel(game[removed.team].players.find(p => p.id === removed.shooterId), t.unknown)}
+              <button onClick={restore}>{t.restore}</button>
+            </div>
+          )}
           <div className="rotate-hint">{t.rotateHint}</div>
         </div>
       )}

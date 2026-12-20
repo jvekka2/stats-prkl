@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { addDemoTeams, exportJson, importJson } from '../lib/store';
+import { addDemoTeams, importJson } from '../lib/store';
 import { setLang, useLang, useT } from '../lib/i18n';
-import { downloadBlob } from '../lib/share';
+import { exportBackup } from '../lib/backup';
 
 export default function SettingsView() {
   const t = useT();
@@ -9,11 +9,6 @@ export default function SettingsView() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [msg, setMsg] = useState('');
-
-  const doExport = () => {
-    const d = new Date().toISOString().slice(0, 10);
-    downloadBlob(new Blob([exportJson()], { type: 'application/json' }), `stats-prkl-${d}.json`);
-  };
 
   const pick = (m: 'merge' | 'replace') => {
     if (m === 'replace' && !confirm(t.confirmReplace)) return;
@@ -46,7 +41,7 @@ export default function SettingsView() {
         <h2>{t.backup}</h2>
         <p className="muted small">{t.storageNote}</p>
         <div className="row wrap">
-          <button className="primary" onClick={doExport}>⬇ {t.exportData}</button>
+          <button className="primary" onClick={exportBackup}>⬇ {t.exportData}</button>
           <button onClick={() => pick('merge')}>⬆ {t.importMerge}</button>
           <button className="danger" onClick={() => pick('replace')}>{t.importReplace}</button>
         </div>
